@@ -18,6 +18,11 @@ namespace CMS
         }
 
         // Call on Unity's main thread: file readers may access Unity resources.
+        public static ContentIndex Index(IContentFileReader contentFileReader)
+        {
+            return IndexBody(contentFileReader.GetBody());
+        }
+
 #if UNITY_WEBGL
         private const double FrameBudgetMilliseconds = 2;
 
@@ -49,21 +54,23 @@ namespace CMS
         {
             var body = contentFileReader.GetBody();
 
-            return await Task.Run(() =>
-            {
-                var index = new ContentIndex();
-                using var stream = new MemoryStream(body);
-                using var reader = new BinaryReader(stream);
-
-                while (stream.Position < stream.Length)
-                {
-                    index.IndexEntry(reader);
-                }
-
-                return index;
-            });
+            return await Task.Run(() => IndexBody(body));
         }
 #endif
+
+        private static ContentIndex IndexBody(byte[] body)
+        {
+            var index = new ContentIndex();
+            using var stream = new MemoryStream(body);
+            using var reader = new BinaryReader(stream);
+
+            while (stream.Position < stream.Length)
+            {
+                index.IndexEntry(reader);
+            }
+
+            return index;
+        }
 
         public ReaderId GetReader(ContentId contentId)
         {

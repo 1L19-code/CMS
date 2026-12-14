@@ -16,7 +16,7 @@ Keep `.cid` sidecar files with their content in version control: they hold the I
 
 ## Runtime API
 
-Create a content service with `ContentFactory.Create()`, then call and await `IndexAsync()` on Unity's main thread before retrieving content. Initialize once during application startup and reuse the instance for lookups.
+Create a content service with `ContentFactory.Create()`, then call `Index()` or await `IndexAsync()` on Unity's main thread before retrieving content. `Index()` blocks until indexing completes. Initialize once during application startup and reuse the instance for lookups.
 
 For example, after creating and compiling a prefab reference named `Player` in the CMS window:
 
@@ -52,11 +52,12 @@ public sealed class ContentExample : MonoBehaviour
 The factory returns a new, independent `IContent` instance on each call. Creation does not load Resources or initialize plugins. `IContent` exposes:
 
 ```csharp
+void Index();
 ValueTask IndexAsync();
 T Get<T>(ContentId contentId);
 ```
 
-`IndexAsync()` loads the compiled Resources container, discovers runtime plugin installers, and builds the lookup index. Missing IDs, incompatible requested types, and unregistered readers throw exceptions. Calling `Get<T>()` before initialization also throws.
+Both methods load the compiled Resources container, discover runtime plugin installers, and build the lookup index. Missing IDs, incompatible requested types, and unregistered readers throw exceptions. Calling `Get<T>()` before initialization also throws.
 
 For definitions, request your definition type. For entities, request `Entity` and then resolve its attachments as shown below.
 

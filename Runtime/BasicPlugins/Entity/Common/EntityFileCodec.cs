@@ -13,7 +13,7 @@ namespace CMS
         UI
     }
 
-    public readonly struct EntityFileSegment
+    public readonly struct EntityFileSegment : IEquatable<EntityFileSegment>
     {
         public readonly ContentId ContentId;
         public readonly EntitySlot Slot;
@@ -24,6 +24,21 @@ namespace CMS
             ContentId = contentId;
             Slot = slot;
             Name = name;
+        }
+
+        public bool Equals(EntityFileSegment other)
+        {
+            return ContentId.Equals(other.ContentId) && Slot == other.Slot && Name == other.Name;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is EntityFileSegment other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(ContentId, (int)Slot, Name);
         }
     }
 

@@ -57,36 +57,46 @@ namespace CMS.Editor
         public override void Install(Locator locator, Registrator<FileExtension, IInspectorWindow> registrator)
         {
             var fileManager = locator.Get<IFileManager>();
-            var attachedIds = new HashSet<ContentId>();
+            var attachmentOwners = new Dictionary<ContentId, HashSet<string>>();
             var contentIds = locator.Get<IMetadataResolver<ContentId>>();
 
             void RefreshAttachments()
             {
-                var ids = new HashSet<ContentId>();
+                var owners = new Dictionary<ContentId, HashSet<string>>();
                 foreach (var entry in fileManager.Find("*" + EntityConstants.FileExtension))
                 {
                     var bytes = fileManager.Load(entry);
                     if (bytes.Length == 0)
                         continue;
 
+                    var ownerPath = Path.GetFullPath(entry.Path);
                     foreach (var segment in EntityFileCodec.Index(bytes).Segments)
-                        ids.Add(segment.ContentId);
+                    {
+                        if (!owners.TryGetValue(segment.ContentId, out var paths))
+                        {
+                            paths = new HashSet<string>(StringComparer.Ordinal);
+                            owners.Add(segment.ContentId, paths);
+                        }
+
+                        paths.Add(ownerPath);
+                    }
                 }
 
-                attachedIds.Clear();
-                attachedIds.UnionWith(ids);
+                attachmentOwners = owners;
             }
 
             RefreshAttachments();
             locator.Get<IRootDirectoryChangeObserver>().Changed += RefreshAttachments;
             locator.Get<Registrator<StaticSourceIgnore>>()
-                .Register(StaticSourceIgnore.ForPredicate((entry, id) => attachedIds.Contains(id)));
+                .Register(StaticSourceIgnore.ForPredicate((entry, id) => attachmentOwners.ContainsKey(id)));
             locator.Get<Registrator<FileTreeIgnore>>()
-                .Register(new FileTreeIgnore(entry => !entry.IsDirectory && attachedIds.Contains(contentIds.Resolve(entry))));
+                .Register(new FileTreeIgnore(entry => !entry.IsDirectory && attachmentOwners.ContainsKey(contentIds.Resolve(entry))));
 
             registrator.Register(new FileExtension(EntityConstants.FileExtension), new EntityInspector(
-                fileManager, locator.Get<IMetadataResolver<ContentId>>(),
+                fileManager, contentIds,
                 locator.Get<IRegistrationResolver<FileExtension>>(),
+                (id, ownerPath) => attachmentOwners.TryGetValue(id, out var owners) &&
+                    (owners.Count > 1 || !owners.Contains(ownerPath)),
                 entry => locator.Get<InspectorWrapper>().OpenFile(entry)));
         }
     }

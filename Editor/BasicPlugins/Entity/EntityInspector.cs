@@ -17,15 +17,18 @@ namespace CMS.Editor
         private readonly IMetadataResolver<ContentId> _ids;
         private readonly IRegistrationResolver<FileExtension> _metadata;
         private readonly EntitySlotsSourceService _slotsSource;
+        private readonly Func<ContentId, string, bool> _isUsedByAnotherEntity;
         private readonly Action<FileEntry> _openFile;
 
         public EntityInspector(IFileManager files, IMetadataResolver<ContentId> ids,
-            IRegistrationResolver<FileExtension> metadata, Action<FileEntry> openFile)
+            IRegistrationResolver<FileExtension> metadata, Func<ContentId, string, bool> isUsedByAnotherEntity,
+            Action<FileEntry> openFile)
         {
             _files = files;
             _ids = ids;
             _metadata = metadata;
             _slotsSource = new EntitySlotsSourceService(files);
+            _isUsedByAnotherEntity = isUsedByAnotherEntity;
             _openFile = openFile;
         }
 
@@ -33,15 +36,14 @@ namespace CMS.Editor
 
         public VisualElement GetWindow(FileEntry fileEntry)
         {
+            var entityPath = Path.GetFullPath(fileEntry.Path);
+            var entityExtension = new FileExtension(EntityConstants.FileExtension);
             var metadata = _metadata.GetInstances().ToHashSet();
-            var files = _files.Find("*")
+            var filesById = _files.Find("*")
                 .Where(entry => !entry.IsDirectory && !metadata.Contains(FileExtension.FromPath(entry.Path))
-                    && !string.Equals(Path.GetFullPath(entry.Path), Path.GetFullPath(fileEntry.Path),
+                    && !string.Equals(Path.GetFullPath(entry.Path), entityPath,
                         StringComparison.OrdinalIgnoreCase))
-                .OrderBy(entry => entry.Path, StringComparer.Ordinal)
-                .ToArray();
-
-            var filesById = files.ToDictionary(entry => _ids.Resolve(entry));
+                .ToDictionary(entry => _ids.Resolve(entry));
             var segments = new List<EntityFileSegment>();
             var bytes = _files.Load(fileEntry);
 
@@ -194,15 +196,20 @@ namespace CMS.Editor
                 var menu = new GenericMenu();
                 var currentIndex = FindAttachment(slot, key);
 
-                if (files.Length == 0)
+                var candidates = filesById
+                    .Where(file => !FileExtension.FromPath(file.Value.Path).Equals(entityExtension) &&
+                        !_isUsedByAnotherEntity(file.Key, entityPath))
+                    .OrderBy(file => file.Value.Path, StringComparer.Ordinal)
+                    .ToArray();
+
+                if (candidates.Length == 0)
                     menu.AddDisabledItem(new GUIContent("No CMS files available"));
 
-                foreach (var file in files)
+                foreach (var (contentId, value) in candidates)
                 {
-                    var contentId = _ids.Resolve(file);
                     var isSelected = currentIndex >= 0 && segments[currentIndex].ContentId.Equals(contentId);
 
-                    menu.AddItem(new GUIContent(file.Path), isSelected, () =>
+                    menu.AddItem(new GUIContent(value.Path), isSelected, () =>
                     {
                         var index = FindAttachment(slot, key);
                         var replacement = new EntityFileSegment(contentId, slot, key);

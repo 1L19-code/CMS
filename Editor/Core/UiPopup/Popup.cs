@@ -45,11 +45,17 @@ namespace CMS.Editor
     {
         [CanBeNull] public readonly string Title;
         [CanBeNull] public readonly string Suffix;
+        [CanBeNull] public readonly string InitialValue;
 
-        public TextFieldDefinition(string title, string suffix)
+        public TextFieldDefinition(string title, string suffix) : this(title, suffix, null)
+        {
+        }
+
+        public TextFieldDefinition(string title, string suffix, string initialValue)
         {
             Title = title;
             Suffix = suffix;
+            InitialValue = initialValue;
         }
 
         public TextFieldDefinition([CanBeNull] string title) : this()
@@ -98,7 +104,9 @@ namespace CMS.Editor
             }
             else
             {
-                template.Q<TextField>().Q<Label>().text = definition.TextField.Value.Title;
+                var textField = textFieldWrapper.Q<TextField>();
+                textField.Q<Label>().text = definition.TextField.Value.Title;
+                textField.SetValueWithoutNotify(definition.TextField.Value.InitialValue ?? string.Empty);
                 textFieldWrapper.Q<Label>(className: "Suffix").text = definition.TextField.Value.Suffix;
             }
 

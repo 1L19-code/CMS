@@ -7,6 +7,7 @@
         public string LoadUtf8(string relativePath);
         public void Delete(string relativePath);
         public void Move(string sourcePath, string destPath);
+        public FileEntry Rename(FileEntry entry, string newName);
         public void TryCreateDirectory(string relativePath);
         
         public void Save(byte[] data, FileEntry entry);

@@ -28,7 +28,7 @@ namespace CMS.Editor
             customMetadataRegistrator.Register(new FileExtension(CmsConstants.ContentIdFileExtension));
             customMetadataRegistrator.Register(new FileExtension(CmsConstants.ReaderIdFileExtension));
 
-            var fileManager = new ContentFileManager();
+            var fileManager = new ContentFileManager(customMetadataRegistrator);
             locator.Register(fileManager);
 
             var readerIdService = new ReaderIdService(
@@ -57,6 +57,34 @@ namespace CMS.Editor
             locator.Register(new PopupsWrapper());
 
             var popupsWrapper = locator.Get<PopupsWrapper>();
+
+            locator.Get<Registrator<ContextMenuAction>>()
+                .Register(new ContextMenuAction("Rename", entry =>
+                {
+                    if (entry.IsDirectory)
+                        return;
+
+                    popupsWrapper.ShowPopup(PopupDefinition.WithTitle("Rename")
+                        .WithTextField(new TextFieldDefinition("File name", Path.GetExtension(entry.Path),
+                            Path.GetFileNameWithoutExtension(entry.Path)))
+                        .WithButtons(new ButtonDefinition("Rename", name =>
+                        {
+                            FileEntry renamed;
+                            try
+                            {
+                                renamed = fileManager.Rename(entry, name);
+                            }
+                            catch (System.Exception exception) when
+                                (exception is System.ArgumentException or IOException or System.UnauthorizedAccessException)
+                            {
+                                Debug.LogWarning(exception.Message);
+                                return;
+                            }
+
+                            if (!entry.Equals(renamed))
+                                locator.Get<InspectorWrapper>().RefreshRenamedFile(entry, renamed);
+                        })));
+                }));
 
             locator.Get<Registrator<ContextMenuAction>>()
                 .Register(new ContextMenuAction("Delete", entry =>

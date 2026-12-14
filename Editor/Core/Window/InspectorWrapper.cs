@@ -8,6 +8,7 @@ namespace CMS.Editor
     {
         private readonly IRegistrationResolver<FileExtension, IInspectorWindow> _windowResolver;
         private readonly FileTree _fileTree;
+        private FileEntry? _openedFile;
 
         public InspectorWrapper(IRegistrationResolver<FileExtension, IInspectorWindow> windowResolver,
             FileTree fileTree)
@@ -41,10 +42,18 @@ namespace CMS.Editor
 
             Clear();
             Add(window);
+            _openedFile = entry;
+        }
+
+        public void RefreshRenamedFile(FileEntry previous, FileEntry renamed)
+        {
+            if (_openedFile is { } openedFile && openedFile.Equals(previous))
+                OpenFile(renamed);
         }
         
         private void OnFileSelectionCanceled()
         {
+            _openedFile = null;
             Clear();
         }
     }

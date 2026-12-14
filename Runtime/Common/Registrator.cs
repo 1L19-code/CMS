@@ -13,12 +13,7 @@ namespace CMS
     {
         TInstance[] GetInstances();
     }
-    public interface IRegistrator<in TInstance>
-    {
-        void Register(TInstance instance);
-    }
-
-    public class Registrator<TInstance> : IRegistrator<TInstance>, IRegistrationResolver<TInstance>
+    public class Registrator<TInstance> : IRegistrationResolver<TInstance>
     {
         private readonly HashSet<TInstance> _instances = new();
         
@@ -34,18 +29,13 @@ namespace CMS
     }
 
     //Dictionaries
-    public interface IRegistrator<in TKey, in TInstance>
-    {
-        void Register(TKey key, TInstance instance);
-    }
-
     public interface IRegistrationResolver<in TKey, out TInstance> : IRegistrationResolver
     {
         TInstance GetInstanceOrDefault(TKey key);
         bool HasInstance(TKey key);
     }
 
-    public class Registrator<TKey, TInstance> : IRegistrator<TKey, TInstance>, IRegistrationResolver<TKey, TInstance>
+    public class Registrator<TKey, TInstance> : IRegistrationResolver<TKey, TInstance>
     {
         private readonly Dictionary<TKey, TInstance> _instances = new();
         private readonly TInstance _defaultInstance;

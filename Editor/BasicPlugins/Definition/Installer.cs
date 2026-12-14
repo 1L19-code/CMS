@@ -7,7 +7,7 @@ namespace CMS.Editor
 {
     internal class DefinitionEditorInstaller : EditorExtensionInstaller<FileExtension, IInspectorWindow>
     {
-        public override void Install(Locator locator, IRegistrator<FileExtension, IInspectorWindow> registrator)
+        public override void Install(Locator locator, Registrator<FileExtension, IInspectorWindow> registrator)
         {
             var editor = new DefinitionEditor(locator.Get<IFileManager>(), new DefinitionsNamesMap());
             registrator.Register(new FileExtension(DefinitionConstants.FileExtension), editor);
@@ -16,7 +16,7 @@ namespace CMS.Editor
 
     internal class DefinitionContextMenuInstaller : EditorExtensionInstaller<ContextMenuAction>
     {
-        public override void Install(Locator locator, IRegistrator<ContextMenuAction> registrator)
+        public override void Install(Locator locator, Registrator<ContextMenuAction> registrator)
         {
             var fileManager = locator.Get<IFileManager>();
             
@@ -55,7 +55,7 @@ namespace CMS.Editor
     
     internal class DefinitionIconInstaller : EditorExtensionInstaller<FileExtension, Icon>
     {
-        public override void Install(Locator locator, IRegistrator<FileExtension, Icon> registrator)
+        public override void Install(Locator locator, Registrator<FileExtension, Icon> registrator)
         {
             registrator.Register(new FileExtension(DefinitionConstants.FileExtension), new Icon("ScriptableObject Icon"));
         }

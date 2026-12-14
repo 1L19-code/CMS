@@ -24,7 +24,7 @@ namespace CMS.Editor
             var locator = new Locator();
             ExtensionsBootstrap.BindRegistratorsInLocator(locator);
 
-            var customMetadataRegistrator = locator.Get<IRegistrator<FileExtension>>();
+            var customMetadataRegistrator = locator.Get<Registrator<FileExtension>>();
             customMetadataRegistrator.Register(new FileExtension(CmsConstants.ContentIdFileExtension));
             customMetadataRegistrator.Register(new FileExtension(CmsConstants.ReaderIdFileExtension));
 
@@ -39,7 +39,7 @@ namespace CMS.Editor
             var contentIdService = new ContentIdService(locator.Get<IRegistrationResolver<FileExtension>>());
             locator.Register(contentIdService);
 
-            var metadataGenerators = locator.Get<IRegistrator<IMetadataGenerator>>();
+            var metadataGenerators = locator.Get<Registrator<IMetadataGenerator>>();
             metadataGenerators.Register(contentIdService);
             metadataGenerators.Register(readerIdService);
 
@@ -58,7 +58,7 @@ namespace CMS.Editor
 
             var popupsWrapper = locator.Get<PopupsWrapper>();
 
-            locator.Get<IRegistrator<ContextMenuAction>>()
+            locator.Get<Registrator<ContextMenuAction>>()
                 .Register(new ContextMenuAction("Delete", entry =>
                 {
                     if (entry.Path == Path.GetFullPath(CmsConstants.PreCompilePath))

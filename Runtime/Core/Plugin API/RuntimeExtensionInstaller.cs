@@ -9,27 +9,27 @@ namespace CMS
     {
         internal override bool TryInstall(Locator locator, IRegistrationResolver registrator)
         {
-            if (registrator is not IRegistrator<TKey, TInstance> casted)
+            if (registrator is not Registrator<TKey, TInstance> casted)
                 return false;
 
             Install(locator, casted);
             return true;
         }
 
-        public abstract void Install(Locator locator, IRegistrator<TKey, TInstance> registrator);
+        public abstract void Install(Locator locator, Registrator<TKey, TInstance> registrator);
     }
 
     public abstract class RuntimeExtensionInstaller<TInstance> : RuntimeExtensionInstaller
     {
         internal override bool TryInstall(Locator locator, IRegistrationResolver registrator)
         {
-            if (registrator is not IRegistrator<TInstance> casted)
+            if (registrator is not Registrator<TInstance> casted)
                 return false;
 
             Install(locator, casted);
             return true;
         }
 
-        public abstract void Install(Locator locator, IRegistrator<TInstance> registrator);
+        public abstract void Install(Locator locator, Registrator<TInstance> registrator);
     }
 }

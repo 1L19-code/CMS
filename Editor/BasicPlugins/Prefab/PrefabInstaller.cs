@@ -5,7 +5,7 @@ namespace CMS.Editor
 {
     internal class PrefabInspectorInstaller : EditorExtensionInstaller<FileExtension, IInspectorWindow>
     {
-        public override void Install(Locator locator, IRegistrator<FileExtension, IInspectorWindow> registrator)
+        public override void Install(Locator locator, Registrator<FileExtension, IInspectorWindow> registrator)
         {
             registrator.Register
             (
@@ -17,7 +17,7 @@ namespace CMS.Editor
 
     internal class PrefabContextMenuActionInstaller : EditorExtensionInstaller<ContextMenuAction>
     {
-        public override void Install(Locator locator, IRegistrator<ContextMenuAction> registrator)
+        public override void Install(Locator locator, Registrator<ContextMenuAction> registrator)
         {
             registrator.Register
             (
@@ -53,7 +53,7 @@ namespace CMS.Editor
 
     internal class PrefabIconInstaller : EditorExtensionInstaller<FileExtension, Icon>
     {
-        public override void Install(Locator locator, IRegistrator<FileExtension, Icon> registrator)
+        public override void Install(Locator locator, Registrator<FileExtension, Icon> registrator)
         {
             registrator.Register
             (
@@ -65,7 +65,7 @@ namespace CMS.Editor
 
     internal class PrefabCompilerInstaller : EditorExtensionInstaller<ICustomContentCompiler>
     {
-        public override void Install(Locator locator, IRegistrator<ICustomContentCompiler> registrator)
+        public override void Install(Locator locator, Registrator<ICustomContentCompiler> registrator)
         {
             registrator.Register(new PrefabCompiler
             (

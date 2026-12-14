@@ -162,7 +162,7 @@ using CMS.Editor;
 
 public sealed class StaticSourceExclusions : EditorExtensionInstaller<StaticSourceIgnore>
 {
-    public override void Install(Locator locator, IRegistrator<StaticSourceIgnore> registrator)
+    public override void Install(Locator locator, Registrator<StaticSourceIgnore> registrator)
     {
         registrator.Register(StaticSourceIgnore.ForExtension(".txt"));
         // Relative to CmsConstants.PreCompilePath, or use an absolute path.
@@ -207,7 +207,7 @@ Editor and runtime extensions are discovered through reflection. Use concrete in
 
 Files without a custom compiler are packed as raw bytes, excluding registered metadata files. Packing a file does not provide runtime decoding: its reader ID must match a registered runtime plugin. The default runtime plugin throws for unsupported content.
 
-Installers receive a `Locator` for accessing services and an `IRegistrator` for registering extensions. `ContentId` identifies a content entry, `ReaderId` selects its runtime decoder, and `Segment` carries the content ID, reader ID, and compiled bytes. Use the standard plugins as examples of how the Editor and Runtime parts fit together.
+Installers receive a `Locator` for accessing services and an `Registrator` for registering extensions. `ContentId` identifies a content entry, `ReaderId` selects its runtime decoder, and `Segment` carries the content ID, reader ID, and compiled bytes. Use the standard plugins as examples of how the Editor and Runtime parts fit together.
 
 This is a high-level API overview. The documentation will be expanded in the future with detailed API descriptions and complete custom plugin examples.
 

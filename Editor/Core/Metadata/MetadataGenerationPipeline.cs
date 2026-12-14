@@ -8,13 +8,13 @@ namespace CMS.Editor
     {
         private readonly IRegistrationResolver<IMetadataGenerator> _generators;
         private readonly IRegistrationResolver<FileExtension> _customMetadataResolver;
-        private readonly IRegistrator<FileExtension> _customMetadataRegistrator;
+        private readonly Registrator<FileExtension> _customMetadataRegistrator;
         private readonly IRootDirectoryChangeObserver _observer;
         private readonly StaticSourceService _staticSource;
 
         public MetadataGenerationPipeline(IRegistrationResolver<IMetadataGenerator> generators,
             IRegistrationResolver<FileExtension> customMetadataResolver,
-            IRegistrator<FileExtension> customMetadataRegistrator,
+            Registrator<FileExtension> customMetadataRegistrator,
             IRootDirectoryChangeObserver observer, StaticSourceService staticSource)
         {
             _generators = generators;

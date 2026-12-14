@@ -4,7 +4,7 @@ namespace CMS.Editor
 {
     public class DirectoryInstaller : EditorExtensionInstaller<ContextMenuAction>
     {
-        public override void Install(Locator locator, IRegistrator<ContextMenuAction> registrator)
+        public override void Install(Locator locator, Registrator<ContextMenuAction> registrator)
         {
             registrator.Register(new ContextMenuAction("Create/Folder", fileEntry =>
                 {

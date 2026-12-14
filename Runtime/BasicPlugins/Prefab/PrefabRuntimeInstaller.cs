@@ -7,7 +7,7 @@ namespace CMS
 {
     public class PrefabRuntimeInstaller : RuntimeExtensionInstaller<ReaderId, ICmsPlugin>
     {
-        public override void Install(Locator locator, IRegistrator<ReaderId, ICmsPlugin> registrator)
+        public override void Install(Locator locator, Registrator<ReaderId, ICmsPlugin> registrator)
         {
             var container = Resources.Load<PrefabsContainer>("prefabs");
             var prefabs = container == null

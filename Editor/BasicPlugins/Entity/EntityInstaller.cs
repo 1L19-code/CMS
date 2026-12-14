@@ -7,7 +7,7 @@ namespace CMS.Editor
 {
     public class EntityContextMenuInstaller : EditorExtensionInstaller<ContextMenuAction>
     {
-        public override void Install(Locator locator, IRegistrator<ContextMenuAction> registrator)
+        public override void Install(Locator locator, Registrator<ContextMenuAction> registrator)
         {
             var fileManager = locator.Get<IFileManager>();
 
@@ -46,7 +46,7 @@ namespace CMS.Editor
     
     internal class EntityIconInstaller : EditorExtensionInstaller<FileExtension, Icon>
     {
-        public override void Install(Locator locator, IRegistrator<FileExtension, Icon> registrator)
+        public override void Install(Locator locator, Registrator<FileExtension, Icon> registrator)
         {
             registrator.Register(new FileExtension(EntityConstants.FileExtension), new Icon("GameObject Icon"));
         }
@@ -54,7 +54,7 @@ namespace CMS.Editor
 
     internal class EntityInspectorInstaller : EditorExtensionInstaller<FileExtension, IInspectorWindow>
     {
-        public override void Install(Locator locator, IRegistrator<FileExtension, IInspectorWindow> registrator)
+        public override void Install(Locator locator, Registrator<FileExtension, IInspectorWindow> registrator)
         {
             var fileManager = locator.Get<IFileManager>();
             var attachedIds = new HashSet<ContentId>();
@@ -79,9 +79,9 @@ namespace CMS.Editor
 
             RefreshAttachments();
             locator.Get<IRootDirectoryChangeObserver>().Changed += RefreshAttachments;
-            locator.Get<IRegistrator<StaticSourceIgnore>>()
+            locator.Get<Registrator<StaticSourceIgnore>>()
                 .Register(StaticSourceIgnore.ForPredicate((entry, id) => attachedIds.Contains(id)));
-            locator.Get<IRegistrator<FileTreeIgnore>>()
+            locator.Get<Registrator<FileTreeIgnore>>()
                 .Register(new FileTreeIgnore(entry => !entry.IsDirectory && attachedIds.Contains(contentIds.Resolve(entry))));
 
             registrator.Register(new FileExtension(EntityConstants.FileExtension), new EntityInspector(

@@ -1,7 +1,6 @@
 ﻿#if UNITY_EDITOR
 using System.IO;
 using System.Text;
-using Cms.DefinitionPlugin.Common;
 using UnityEngine;
 
 namespace CMS.Editor
@@ -48,7 +47,7 @@ namespace CMS.Editor
                 return;
             }
 
-            var def = new DefinitionMeta();
+            var def = new DefinitionFileData();
             var json = JsonUtility.ToJson(def);
             fileManager.Save(Encoding.UTF8.GetBytes(json), path);
         }

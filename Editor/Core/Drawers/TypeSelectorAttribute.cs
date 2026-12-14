@@ -1,7 +1,7 @@
 #if UNITY_EDITOR
 using System;
 
-namespace CMS.Editor.Drawers
+namespace CMS.Editor
 {
     public class TypeSelectorAttribute : Attribute
     {

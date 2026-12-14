@@ -1,10 +1,9 @@
-#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine.UIElements;
 
-namespace CMS.Editor.Drawers
+namespace CMS.Editor
 {
     public class TypeSelectorDrawer : VisualElement, INotifyValueChanged<string>
     {
@@ -54,4 +53,3 @@ namespace CMS.Editor.Drawers
         }
     }
 }
-#endif

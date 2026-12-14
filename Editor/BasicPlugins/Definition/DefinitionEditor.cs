@@ -1,10 +1,8 @@
-﻿#if UNITY_EDITOR
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
-using Cms.DefinitionPlugin.Common;
-using CMS.Editor.Drawers;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -34,13 +32,13 @@ namespace CMS.Editor
             root.AddToClassList("InspectorRoot");
 
             var json = _fileManager.LoadUtf8(fileEntry);
-            var meta = JsonUtility.FromJson<DefinitionMeta>(json);
+            var fileData = JsonUtility.FromJson<DefinitionFileData>(json);
 
-            if (meta == null)
+            if (fileData == null)
             {
                 throw new FileNotFoundException("Definition file not found", fileEntry.Path);
             }
-            
+
             var field = new DropdownField
             {
                 name = "ChooseDefinition",
@@ -49,9 +47,9 @@ namespace CMS.Editor
 
             var drawer = new BasicObjectDrawer();
 
-            if (meta.DefinitionType != null)
+            if (fileData.DefinitionType != null)
             {
-                var type = Type.GetType(meta.DefinitionType);
+                var type = Type.GetType(fileData.DefinitionType);
 
                 if (type != null)
                 {
@@ -59,8 +57,15 @@ namespace CMS.Editor
 
                     object instance = null;
 
-                    if (!string.IsNullOrEmpty(meta.Data))
-                        instance = JsonUtility.FromJson(meta.Data, type);
+                    if (!string.IsNullOrEmpty(fileData.Data))
+                    {
+                        instance = JsonUtility.FromJson(fileData.Data, type);
+                    }
+
+                    if (instance != null)
+                    {
+                        instance = DeserializeManualData(fileData.ManualData, instance);
+                    }
 
                     drawer.Draw(type, instance);
                 }
@@ -69,7 +74,7 @@ namespace CMS.Editor
             field.RegisterValueChangedCallback(evt =>
             {
                 var typeName = _definitionsNamesMap.ConvertToAssemblyQualifiedName(evt.newValue);
-                meta.DefinitionType = typeName;
+                fileData.DefinitionType = typeName;
                 var type = Type.GetType(typeName);
 
                 drawer.Draw(type);
@@ -78,18 +83,22 @@ namespace CMS.Editor
             var saveButton = new Button(() =>
             {
                 if (!drawer.TryGet(out var obj))
+                {
                     return;
+                }
 
-                var objJson = JsonUtility.ToJson(obj, true);
-                meta.Data = objJson;
-                json = JsonUtility.ToJson(meta, true);
-                _fileManager.Save(Encoding.UTF8.GetBytes(json), fileEntry.Path);
+                var objJson = JsonUtility.ToJson(obj, prettyPrint: true);
+                fileData.Data = objJson;
+                fileData.ManualData = SerializeManualData(obj);
+                json = JsonUtility.ToJson(fileData, prettyPrint: true);
+                _fileManager.Save(data: Encoding.UTF8.GetBytes(json), fileEntry.Path);
             })
             {
                 text = "Save",
                 style =
                 {
-                    width = new StyleLength(50f)
+                    width = new StyleLength(50f),
+                    marginTop = 20f
                 }
             };
 
@@ -98,15 +107,106 @@ namespace CMS.Editor
                 horizontalScrollerVisibility = ScrollerVisibility.Hidden,
                 verticalScrollerVisibility = ScrollerVisibility.Auto,
             };
-            
+
             scrollView.Add(drawer);
             root.Add(new Label("DefinitionType"));
             root.Add(field);
+            root.Add(new VisualElement
+            {
+                name = "Line",
+                style =
+                {
+                    width = Length.Percent(100f),
+                    height = 1f,
+                    backgroundColor = new Color(0.39f, 0.39f, 0.39f, 1),
+                    marginTop = 10,
+                    marginBottom = 20,
+                }
+            });
             root.Add(scrollView);
             root.Add(saveButton);
 
             return root;
         }
+
+        private static string SerializeManualData(object instance)
+        {
+            var section = new StringBuilder();
+
+            foreach (var field in instance.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+            {
+                if (!IsCurveField(field) || field.GetValue(instance) is not AnimationCurve curve)
+                {
+                    continue;
+                }
+
+                section.Append(nameof(AnimationCurve))
+                    .Append('\t')
+                    .Append(field.Name)
+                    .Append('\n');
+                section.Append
+                (
+                    Convert.ToBase64String
+                    (
+                        inArray: AnimationCurveUtility.Serialize(curve)
+                    )
+                ).Append('\n');
+            }
+
+            return section.ToString();
+        }
+
+        private static object DeserializeManualData(string section, object instance)
+        {
+            if (instance == null)
+            {
+                throw new ArgumentNullException(nameof(instance));
+            }
+
+            if (string.IsNullOrEmpty(section))
+            {
+                return instance;
+            }
+
+            using var reader = new StringReader(section);
+            var type = instance.GetType();
+
+            while (reader.ReadLine() is { } header)
+            {
+                var separator = header.IndexOf('\t');
+                var body = reader.ReadLine();
+
+                if (separator < 1 || separator == header.Length - 1 || string.IsNullOrEmpty(body))
+                {
+                    throw new InvalidDataException("Incomplete manual definition segment.");
+                }
+
+                var fieldType = header[..separator];
+                var fieldName = header[(separator + 1)..];
+
+                switch (fieldType)
+                {
+                    case nameof(AnimationCurve):
+                    {
+                        var field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.Public);
+
+                        if (field != null && IsCurveField(field))
+                        {
+                            var bytes = Convert.FromBase64String(body);
+                            field.SetValue(instance, AnimationCurveUtility.Deserialize(bytes));
+                        }
+
+                        break;
+                    }
+                }
+            }
+
+            return instance;
+        }
+
+        private static bool IsCurveField(FieldInfo field)
+        {
+            return field.FieldType == typeof(AnimationCurve) && !field.IsInitOnly && !field.IsNotSerialized;
+        }
     }
 }
-#endif

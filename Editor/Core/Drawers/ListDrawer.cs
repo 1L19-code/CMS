@@ -1,9 +1,8 @@
-#if UNITY_EDITOR
 using System;
 using System.Collections;
 using UnityEngine.UIElements;
 
-namespace CMS.Editor.Drawers
+namespace CMS.Editor
 {
     public sealed class ListDrawer : VisualElement
     {
@@ -23,9 +22,8 @@ namespace CMS.Editor.Drawers
             _selectedType = selectedType;
             _changed = changed;
             AddToClassList("ListDrawer");
-#if UNITY_EDITOR
             styleSheets.Add(UnityEditor.AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath));
-#endif
+
             _scrollView = new ScrollView(ScrollViewMode.Vertical)
             {
                 horizontalScrollerVisibility = ScrollerVisibility.Hidden,
@@ -53,21 +51,27 @@ namespace CMS.Editor.Drawers
                 var itemIndex = index;
                 var row = new VisualElement();
                 row.AddToClassList("ListDrawer__Item");
+                
                 var controls = new VisualElement();
                 controls.AddToClassList("ListDrawer__Controls");
+                
                 var number = new Label($"{index + 1}");
                 number.AddToClassList("ListDrawer__Number");
                 controls.Add(number);
+                
                 var up = new Button(() => Move(itemIndex, itemIndex - 1)) { text = "↑" };
                 up.AddToClassList("ListDrawer__Button");
                 up.AddToClassList("ListDrawer__MoveButton");
                 up.SetEnabled(index > 0);
+                
                 var down = new Button(() => Move(itemIndex, itemIndex + 1)) { text = "↓" };
                 down.AddToClassList("ListDrawer__Button");
                 down.AddToClassList("ListDrawer__MoveButton");
                 down.SetEnabled(index + 1 < _items.Count);
+                
                 controls.Add(up);
                 controls.Add(down);
+                
                 var remove = new Button(() =>
                 {
                     _items.RemoveAt(itemIndex);
@@ -75,13 +79,16 @@ namespace CMS.Editor.Drawers
                 }) { text = "Remove" };
                 remove.AddToClassList("ListDrawer__Button");
                 remove.AddToClassList("ListDrawer__RemoveButton");
+                
                 controls.Add(remove);
                 row.Add(controls);
+                
                 var content = BasicObjectDrawer.CreateValue(_itemType, _items[index], value =>
                 {
                     _items[itemIndex] = value;
                     _changed();
                 }, _selectedType);
+                
                 content.AddToClassList("ListDrawer__Content");
                 row.Add(content);
                 _scrollView.Add(row);
@@ -103,4 +110,3 @@ namespace CMS.Editor.Drawers
         }
     }
 }
-#endif

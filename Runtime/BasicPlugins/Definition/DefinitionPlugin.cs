@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Text;
-using Cms.DefinitionPlugin.Common;
 using UnityEngine;
 
 namespace CMS
@@ -13,7 +12,7 @@ namespace CMS
         public T Get<T>(ReadOnlyMemory<byte> data)
         {
             var json = Encoding.UTF8.GetString(data.Span);
-            var meta = JsonUtility.FromJson<DefinitionMeta>(json);
+            var meta = JsonUtility.FromJson<DefinitionFileData>(json);
 
             if (meta == null || string.IsNullOrWhiteSpace(meta.DefinitionType))
                 throw new InvalidDataException("Definition metadata must specify a definition type.");

@@ -1,14 +1,16 @@
-﻿using Cms.DefinitionPlugin.Common;
-using CMS.Editor.Drawers;
+﻿using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace CMS.Editor
 {
     public class TestDefinition : DefinitionBase
     {
-        public float Speed;
-        public int TickRate;
+        [Min(0)] public float Speed;
+        [Range(32, 128)] public int TickRate;
 
-        [TypeSelector(typeof(VisualElement))]public string Type;
+        [Header("Curve")] [TypeSelector(typeof(VisualElement))]
+        public string Type;
+
+        public AnimationCurve AnimationCurve;
     }
 }

@@ -9,7 +9,7 @@ The package includes plugins for serializable definitions, Unity prefab referenc
 1. Open **CMS > Window**. The package creates a `Content` directory at the Unity project root if necessary.
 2. Right-click a directory in the content tree to create a folder, definition, prefab reference, or entity.
 3. Select a file to edit it in the inspector pane and save your changes using its controls.
-4. Run **CMS > Compile** to refresh metadata and generate runtime assets.
+4. Click **Compile** at the top of the CMS window to generate static classes and build runtime assets.
 5. Recompile after changing content and before building your player. The package does not register an automatic player-build compilation hook.
 
 Keep `.cid` sidecar files with their content in version control: they hold the IDs used by references. Move content through the CMS file manager to preserve its associated metadata.
@@ -62,7 +62,7 @@ For definitions, request your definition type. For entities, request `Entity` an
 
 ## CmsData: accessing content IDs
 
-`CMS.Generated.CmsData` is a generated static class containing named `ContentId` fields for your content. It lives in `Assets/_Generated/Content.cs` and is refreshed by the editor metadata pipeline, including when you compile content.
+`CMS.Generated.CmsData` is a generated static class containing named `ContentId` fields for your content. The **Compile** button in the CMS window generates it in `Assets/_Generated/Content.cs`.
 
 For example, a file named `Player.pfb` produces `CmsData.PLAYER`. Use that field with `content.Get<GameObject>(CmsData.PLAYER)` instead of copying GUID strings into game code. The field identifies the content; it does not load or cache the object.
 

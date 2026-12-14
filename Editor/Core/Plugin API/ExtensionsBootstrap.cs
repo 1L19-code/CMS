@@ -33,6 +33,7 @@
             locator.Register(customCompiler);
             locator.Register(metadataGenerators);
             locator.Register(new Registrator<StaticSourceIgnore>());
+            locator.Register(new Registrator<System.Action>());
         }
     }
 }

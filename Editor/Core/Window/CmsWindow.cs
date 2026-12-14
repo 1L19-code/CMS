@@ -42,6 +42,16 @@ namespace CMS.Editor
             splitView.Add(_fileTree);
             splitView.Add(_inspector);
             _fileTree.FileMoveRequested += OnFileMoveRequested;
+            splitView.style.flexGrow = 1;
+            var compileButton = new Button(() => CompilerBootstrap.Build(locator))
+            {
+                text = "Compile",
+                style =
+                {
+                    height = 20
+                }
+            };
+            root.Add(compileButton);
             root.Add(splitView);
             root.Add(locator.Get<PopupsWrapper>());
         }

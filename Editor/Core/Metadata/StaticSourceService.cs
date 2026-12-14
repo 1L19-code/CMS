@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using UnityEditor;
 
 namespace CMS.Editor
 {
@@ -69,7 +68,6 @@ namespace CMS.Editor
 
             Directory.CreateDirectory(Path.GetDirectoryName(OutputPath) ?? "");
             File.WriteAllText(OutputPath, source, new UTF8Encoding(false));
-            AssetDatabase.ImportAsset(OutputPath);
         }
 
         internal static string GetIdentifier(string name)

@@ -100,4 +100,13 @@ namespace CMS.Editor
                 entry => locator.Get<InspectorWrapper>().OpenFile(entry)));
         }
     }
+
+    internal sealed class EntityCompileInstaller : EditorExtensionInstaller<Action>
+    {
+        public override void Install(Locator locator, Registrator<Action> registrator)
+        {
+            var slotsSource = new EntitySlotsSourceService(locator.Get<IFileManager>());
+            registrator.Register(slotsSource.Build);
+        }
+    }
 }

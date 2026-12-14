@@ -29,6 +29,16 @@ namespace CMS.Editor
 
         public void Refresh()
         {
+            GenerateMetadata();
+        }
+
+        public void BuildStaticSource()
+        {
+            _staticSource.Build(GenerateMetadata());
+        }
+
+        private FileEntry[] GenerateMetadata()
+        {
             var generators = _generators.GetInstances().OrderBy(generator => generator.Order).ToArray();
             var generatedExtensions = new HashSet<FileExtension>();
 
@@ -69,7 +79,7 @@ namespace CMS.Editor
                 }
             }
 
-            _staticSource.Build(contentEntries);
+            return contentEntries;
         }
 
         public void Dispose()

@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using UnityEditor;
 
 namespace CMS.Editor
 {
@@ -67,7 +66,6 @@ namespace CMS.Editor
 
             Directory.CreateDirectory(Path.GetDirectoryName(OutputPath) ?? throw new InvalidOperationException());
             File.WriteAllText(OutputPath, generatedSource, new UTF8Encoding(false));
-            AssetDatabase.ImportAsset(OutputPath);
         }
 
         private static string GetUniqueIdentifier(string value, string suffixSource, HashSet<string> names)

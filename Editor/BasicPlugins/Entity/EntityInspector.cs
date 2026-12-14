@@ -16,7 +16,6 @@ namespace CMS.Editor
         private readonly IFileManager _files;
         private readonly IMetadataResolver<ContentId> _ids;
         private readonly IRegistrationResolver<FileExtension> _metadata;
-        private readonly EntitySlotsSourceService _slotsSource;
         private readonly Func<ContentId, string, bool> _isUsedByAnotherEntity;
         private readonly Action<FileEntry> _openFile;
 
@@ -27,7 +26,6 @@ namespace CMS.Editor
             _files = files;
             _ids = ids;
             _metadata = metadata;
-            _slotsSource = new EntitySlotsSourceService(files);
             _isUsedByAnotherEntity = isUsedByAnotherEntity;
             _openFile = openFile;
         }
@@ -105,7 +103,6 @@ namespace CMS.Editor
                     codec.AppendToFile(segment);
 
                 _files.Save(codec.GetByte(), fileEntry);
-                _slotsSource.Build();
             }) { text = "Save" };
             saveButton.AddToClassList("entity-inspector__save");
 

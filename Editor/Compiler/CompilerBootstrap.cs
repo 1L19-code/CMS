@@ -1,27 +1,19 @@
 #if UNITY_EDITOR
+using System;
 using UnityEditor;
-using UnityEditor.Build;
-using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 namespace CMS.Editor
 {
-    public static class CompilerEditorCommand
-    {
-        [MenuItem("CMS/Compile")]
-        public static void Build()
-        {
-            var locator = EditorBootstrap.Initialize();
-            CompilerBootstrap.Build(locator);
-            AssetDatabase.Refresh();
-        }
-    }
-
-    public static class CompilerBootstrap
+    internal static class CompilerBootstrap
     {
         public static void Build(Locator locator)
         {
-            using var metadataPipeline = locator.Get<MetadataGenerationPipeline>();
+            var metadataPipeline = locator.Get<MetadataGenerationPipeline>();
+            metadataPipeline.BuildStaticSource();
+
+            foreach (var onCompile in locator.Get<Registrator<Action>>().GetInstances())
+                onCompile();
 
             var unregisteredFileCompiler = new UnregisteredFileCompiler(
                 CmsConstants.CompileRoot,
